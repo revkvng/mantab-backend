@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  first_name   String
+  last_name    String
+  email        String   @unique
+  password_hash String
+  role_id      String
+  role         Role     @relation(fields: [role_id], references: [id])
+  company_id   String?
+  company      Company? @relation(fields: [company_id], references: [id])
+  created_at   DateTime @default(now())
+}
+
+model Role {
+  id   String @id @default(uuid())
+  name String @unique
+  users User[]
+}
+
+model Company {
+  id      String   @id @default(uuid())
+  name    String
+  address String?
+  phone   String?
+  users   User[]
+}
+
+model Shipment {
+  id               String   @id @default(uuid())
+  shipment_number  String   @unique
+  customer_id      String
+  origin_port      String
+  destination_port String
+  vessel_id        String?
+  vessel           Vessel?  @relation(fields: [vessel_id], references: [id])
+  status           String
+  eta              DateTime?
+  etd              DateTime?
+  
+  events           ShipmentEvent[]
+  containers       Container[]
+  vehicles         Vehicle[]
+  documents        Document[]
+}
+
+model ShipmentEvent {
+  id          String   @id @default(uuid())
+  shipment_id String
+  shipment    Shipment @relation(fields: [shipment_id], references: [id])
+  event_type  String
+  location    String
+  timestamp   DateTime @default(now())
+}
+
+model Container {
+  id               String   @id @default(uuid())
+  shipment_id      String
+  shipment         Shipment @relation(fields: [shipment_id], references: [id])
+  container_number String
+  container_type   String
+  weight           Float?
+}
+
+model Vehicle {
+  id          String   @id @default(uuid())
+  shipment_id String
+  shipment    Shipment @relation(fields: [shipment_id], references: [id])
+  vin         String
+  make        String
+  model       String
+  year        Int?
+}
+
+model Quote {
+  id          String   @id @default(uuid())
+  customer_id String
+  status      String
+  amount      Float
+  currency    String   @default("USD")
+
+  origin            String?
+  destination       String?
+  weight_kg         Float?
+  dimensions        String?
+  container_type    String?
+  insurance         Boolean  @default(false)
+  customs_clearance Boolean  @default(false)
+  door_to_door      Boolean  @default(false)
+  created_at        DateTime @default(now())
+}
+
+model Booking {
+  id          String   @id @default(uuid())
+  quote_id    String?
+  shipment_id String?
+  status      String
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  shipment_id String
+  shipment    Shipment @relation(fields: [shipment_id], references: [id])
+  type        String
+  file_url    String
+}
+
+model Invoice {
+  id             String   @id @default(uuid())
+  shipment_id    String
+  invoice_number String
+  amount         Float
+  due_date       DateTime
+  status         String
+}
+
+model Notification {
+  id      String  @id @default(uuid())
+  user_id String
+  title   String
+  message String
+  read    Boolean @default(false)
+}
+
+model Vessel {
+  id          String   @id @default(uuid())
+  vessel_name String
+  imo_number  String
+  capacity    Int
+  
+  schedules   Schedule[]
+  shipments   Shipment[]
+}
+
+model Schedule {
+  id               String   @id @default(uuid())
+  vessel_id        String
+  vessel           Vessel   @relation(fields: [vessel_id], references: [id])
+  origin_port      String
+  destination_port String
+  departure_date   DateTime
+  arrival_date     DateTime
+}
