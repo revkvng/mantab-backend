@@ -47,7 +47,7 @@ export class SupportGateway implements OnGatewayConnection, OnGatewayDisconnect 
         const aiPayload = {
           id: (Date.now() + 1).toString(),
           text: aiResponseText,
-          sender: 'AI Assistant',
+          sender: 'Customer Support',
           role: 'Bot',
           timestamp: new Date().toISOString()
         };

@@ -27,6 +27,6 @@ export class ChatbotService {
     }
 
     // Default fallback
-    return "Thank you for reaching out to Maritime Logistics Support. I am an AI assistant. How can I help you today? (Try asking about tracking, quotes, or bookings!)";
+    return "Thank you for reaching out to Maritime Logistics Support. How can I help you today? (Try asking about tracking, quotes, or bookings!)";
   }
 }
